@@ -1641,16 +1641,9 @@ void Adafruit_GFX::drawChar(int16_t x, int16_t y, uint16_t c, uint16_t color,
   } // End classic vs custom font
 }
 
-/**************************************************************************/
-/*!
-    @brief  Decode UTF-8 one byte at a time.
-    @param  c  The next byte of UTF-8 text.
-    @returns   The code point once a character is complete. 0 while more
-               bytes are needed, and for code points above U+FFFF or invalid
-               bytes, which draw nothing.
-*/
-/**************************************************************************/
-uint16_t Adafruit_GFX::decodeUTF8(uint8_t c) {
+// Measuring a string must not consume a partial character from write().
+static uint16_t decodeUTF8Byte(uint8_t c, uint8_t &decoderState,
+                               uint32_t &decoderBuffer) {
   if (c < 0x80) { // ASCII
     decoderState = 0;
     return c;
@@ -1676,6 +1669,19 @@ uint16_t Adafruit_GFX::decodeUTF8(uint8_t c) {
     decoderState = 0;
   }
   return 0;
+}
+
+/**************************************************************************/
+/*!
+    @brief  Decode UTF-8 one byte at a time.
+    @param  c  The next byte of UTF-8 text.
+    @returns   The code point once a character is complete. 0 while more
+               bytes are needed, and for code points above U+FFFF or invalid
+               bytes, which draw nothing.
+*/
+/**************************************************************************/
+uint16_t Adafruit_GFX::decodeUTF8(uint8_t c) {
+  return decodeUTF8Byte(c, decoderState, decoderBuffer);
 }
 
 /**************************************************************************/
@@ -1970,8 +1976,10 @@ void Adafruit_GFX::getTextBounds(const char *str, int16_t x, int16_t y,
   int16_t bx = x, by = y;  // Initial position is value passed in
   uint16_t bw = 0, bh = 0; // Initial size is zero
 
+  uint8_t state = 0;
+  uint32_t buffer = 0;
   while ((c = (uint8_t)*str++)) {
-    if (_utf8 && !(c = decodeUTF8(c)))
+    if (_utf8 && !(c = decodeUTF8Byte(c, state, buffer)))
       continue; // Partial or invalid UTF-8, nothing to measure yet
     // charBounds() modifies x/y to advance for each character,
     // and min/max x/y are updated to incrementally build bounding rect.
@@ -2061,8 +2069,10 @@ void Adafruit_GFX::getTextBounds(const __FlashStringHelper *str, int16_t x,
 
   int16_t minx = _width, miny = _height, maxx = -1, maxy = -1;
 
+  uint8_t state = 0;
+  uint32_t buffer = 0;
   while ((c = pgm_read_byte(s++))) {
-    uint16_t code = _utf8 ? decodeUTF8(c) : c;
+    uint16_t code = _utf8 ? decodeUTF8Byte(c, state, buffer) : c;
     if (code)
       charBounds(code, &x, &y, &minx, &miny, &maxx, &maxy);
   }
