@@ -923,9 +923,9 @@ void Adafruit_GFX::rotatePoint(int16_t &x0, int16_t &y0, int16_t angleDeg) {
   float x = x0;
   float y = y0;
 
-  // Rotate point
-  x0 = (int16_t)((x * c) - (y * s));
-  y0 = (int16_t)((x * s) + (y * c));
+  // Rotate point, round to the nearest pixel
+  x0 = (int16_t)lroundf((x * c) - (y * s));
+  y0 = (int16_t)lroundf((x * s) + (y * c));
 }
 
 /**************************************************************************/
