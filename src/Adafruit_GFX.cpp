@@ -1964,7 +1964,7 @@ void Adafruit_GFX::getTextBounds(const char *str, int16_t x, int16_t y,
                                  uint16_t *h, int16_t *xF, int16_t *yF) {
 
   uint16_t c; // Current character
-  int16_t minx = 0x7FFF, miny = 0x7FFF, maxx = -1, maxy = -1; // Bound rect
+  int16_t minx = 0x7FFF, miny = 0x7FFF, maxx = -0x7FFF, maxy = -0x7FFF;
   // Bound rect is intentionally initialized inverted, so 1st char sets it
 
   int16_t bx = x, by = y;  // Initial position is value passed in
@@ -2026,9 +2026,7 @@ void Adafruit_GFX::getTextBounds(const char *str, int16_t x, int16_t y,
 void Adafruit_GFX::getTextBounds(const String &str, int16_t x, int16_t y,
                                  int16_t *x1, int16_t *y1, uint16_t *w,
                                  uint16_t *h, int16_t *xF, int16_t *yF) {
-  if (str.length() != 0) {
-    getTextBounds(const_cast<char *>(str.c_str()), x, y, x1, y1, w, h, xF, yF);
-  }
+  getTextBounds(str.c_str(), x, y, x1, y1, w, h, xF, yF);
 }
 
 /**************************************************************************/
@@ -2059,7 +2057,7 @@ void Adafruit_GFX::getTextBounds(const __FlashStringHelper *str, int16_t x,
   int16_t bx = x, by = y;
   uint16_t bw = 0, bh = 0;
 
-  int16_t minx = _width, miny = _height, maxx = -1, maxy = -1;
+  int16_t minx = 0x7FFF, miny = 0x7FFF, maxx = -0x7FFF, maxy = -0x7FFF;
 
   while ((c = pgm_read_byte(s++))) {
     uint16_t code = _utf8 ? decodeUTF8(c) : c;
