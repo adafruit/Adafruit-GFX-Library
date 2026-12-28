@@ -377,7 +377,7 @@ void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t rw, int16_t rh,
 #endif
   // Bresenham's ellipse algorithm
   int16_t x = 0, y = rh;
-  int32_t rw2 = rw * rw, rh2 = rh * rh;
+  int32_t rw2 = (int32_t)rw * rw, rh2 = (int32_t)rh * rh;
   int32_t twoRw2 = 2 * rw2, twoRh2 = 2 * rh2;
 
   int32_t decision = rh2 - (rw2 * rh) + (rw2 / 4);
@@ -394,14 +394,13 @@ void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t rw, int16_t rh,
     if (decision < 0) {
       decision += rh2 + (twoRh2 * x);
     } else {
-      decision += rh2 + (twoRh2 * x) - (twoRw2 * y);
       y--;
+      decision += rh2 + (twoRh2 * x) - (twoRw2 * y);
     }
   }
 
-  // region 2
-  decision = ((rh2 * (2 * x + 1) * (2 * x + 1)) >> 2) +
-             (rw2 * (y - 1) * (y - 1)) - (rw2 * rh2);
+  // region 2: move the test point from (x + 1, y - 1/2) to (x + 1/2, y - 1)
+  decision += (3 * (rw2 - rh2)) / 4 - (rh2 * x) - (rw2 * y);
   while (y >= 0) {
     writePixel(x0 + x, y0 + y, color);
     writePixel(x0 - x, y0 + y, color);
@@ -411,8 +410,8 @@ void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0, int16_t rw, int16_t rh,
     if (decision > 0) {
       decision += rw2 - (twoRw2 * y);
     } else {
-      decision += rw2 + (twoRh2 * x) - (twoRw2 * y);
       x++;
+      decision += rw2 + (twoRh2 * x) - (twoRw2 * y);
     }
   }
 
@@ -436,7 +435,7 @@ void Adafruit_GFX::fillEllipse(int16_t x0, int16_t y0, int16_t rw, int16_t rh,
 #endif
   // Bresenham's ellipse algorithm
   int16_t x = 0, y = rh;
-  int32_t rw2 = rw * rw, rh2 = rh * rh;
+  int32_t rw2 = (int32_t)rw * rw, rh2 = (int32_t)rh * rh;
   int32_t twoRw2 = 2 * rw2, twoRh2 = 2 * rh2;
 
   int32_t decision = rh2 - (rw2 * rh) + (rw2 / 4);
@@ -449,16 +448,15 @@ void Adafruit_GFX::fillEllipse(int16_t x0, int16_t y0, int16_t rw, int16_t rh,
     if (decision < 0) {
       decision += rh2 + (twoRh2 * x);
     } else {
-      decision += rh2 + (twoRh2 * x) - (twoRw2 * y);
       writeFastHLine(x0 - (x - 1), y0 + y, 2 * (x - 1) + 1, color);
       writeFastHLine(x0 - (x - 1), y0 - y, 2 * (x - 1) + 1, color);
       y--;
+      decision += rh2 + (twoRh2 * x) - (twoRw2 * y);
     }
   }
 
-  // region 2
-  decision = ((rh2 * (2 * x + 1) * (2 * x + 1)) >> 2) +
-             (rw2 * (y - 1) * (y - 1)) - (rw2 * rh2);
+  // region 2: move the test point from (x + 1, y - 1/2) to (x + 1/2, y - 1)
+  decision += (3 * (rw2 - rh2)) / 4 - (rh2 * x) - (rw2 * y);
   while (y >= 0) {
     writeFastHLine(x0 - x, y0 + y, 2 * x + 1, color);
     writeFastHLine(x0 - x, y0 - y, 2 * x + 1, color);
@@ -467,8 +465,8 @@ void Adafruit_GFX::fillEllipse(int16_t x0, int16_t y0, int16_t rw, int16_t rh,
     if (decision > 0) {
       decision += rw2 - (twoRw2 * y);
     } else {
-      decision += rw2 + (twoRh2 * x) - (twoRw2 * y);
       x++;
+      decision += rw2 + (twoRh2 * x) - (twoRw2 * y);
     }
   }
 
