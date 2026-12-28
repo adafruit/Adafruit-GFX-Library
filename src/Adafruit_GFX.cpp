@@ -1532,7 +1532,7 @@ void Adafruit_GFX::drawChar(int16_t x, int16_t y, uint16_t c, uint16_t color,
       return;
 
     if (!_cp437 && (c >= 176))
-      c++; // Handle 'classic' charset behavior
+      c = (c + 1) & 0xFF; // Handle 'classic' charset behavior, 255 is blank
 
     startWrite();
     int8_t rp = 0, rb = 0; // Count sequential FG and BG pixels in column
